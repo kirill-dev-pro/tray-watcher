@@ -53,5 +53,10 @@ func selfTest() -> Bool {
     check(sn.programs.count == 2 && sn.programs[0].cpu == 45 && sn.programs[0].mem == 6 && sn.pages.map(\.id.key) == ["tab:x", "pages:Ardia"], "the browser is counted with its tabs, tabs are listed apart")
     check(Limits.cpu(nil, .tab) == 20 && Limits.cpu(nil, .app) == 50, "limits without history")
     check(!Engine.stored("tab:bank.com").contains("bank"), "sites are stored hashed")
+    check(Updater.isNewer("1.10.0", than: "1.9.1") && !Updater.isNewer("1.0.0", than: "1.0.0") && !Updater.isNewer("1.0.9", than: "1.1.0"), "versions compared as numbers")
+    check(Updater.version(in: URL(string: Updater.repository + "/releases/tag/v1.2.3")!) == "1.2.3" && Updater.version(in: URL(string: Updater.repository + "/releases")!) == nil, "version read from a release's address")
+    let other = URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app")
+    check(!Updater.isSigned(other, team: "4WBMGP6C2S", id: "dev.kcrz.tray-watcher"), "someone else's signature is refused")
+    check(FirstLaunch.isInstalled(URL(fileURLWithPath: "/Applications/Tray Watcher.app")) && !FirstLaunch.isInstalled(URL(fileURLWithPath: "/private/var/folders/x/AppTranslocation/y/d/Tray Watcher.app")), "a temporary place isn't Applications")
     return ok
 }

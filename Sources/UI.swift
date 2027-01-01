@@ -4,6 +4,7 @@ import SwiftUI
 
 
 final class Model: ObservableObject {
+    let updater = Updater()
     @Published var snap = Snapshot()
     @Published var open: String?            // the row whose buttons show
     @Published var chrome: Chrome.State?    // nil while Chrome isn't running
@@ -180,6 +181,12 @@ struct Panel: View {
                         ForEach(Language.allCases, id: \.self) { Text($0.title) }
                     }
                     Divider()
+                    if model.updater.possible {
+                        Toggle(tr("Update Automatically", "Обновлять автоматически"), isOn: Binding(get: { Updater.automatic }, set: { Updater.automatic = $0; model.objectWillChange.send() }))
+                        Button(tr("Check for Updates…", "Проверить обновления…")) { model.dismiss(); model.updater.check() }
+                    }
+                    Text(tr("Version ", "Версия ") + Updater.version)
+                    Divider()
                     Button(tr("Activity Monitor", "Мониторинг системы")) { model.dismiss(); NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app")) }
                     Divider()
                     Button(tr("Quit Tray Watcher", "Выйти из Tray Watcher")) { NSApp.terminate(nil) }
@@ -189,6 +196,7 @@ struct Panel: View {
             .padding(.horizontal, 8).padding(.bottom, 2)
         }
         .padding(8).frame(width: 350)
+        .onAppear { atLogin = SMAppService.mainApp.status == .enabled }
     }
 }
 
@@ -227,6 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private var refreshed = Date.distantPast
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        guard FirstLaunch.settle() else { return }
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         status.autosaveName = "tray-watcher"
         status.button?.action = #selector(toggle); status.button?.target = self
@@ -257,6 +266,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         queue.async { self.measure() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { self.queue.async { self.measure() } }
         schedule(10)
+        // Not while the panel is open. And a restart makes Chrome ask for its permission again, so that waits too, but not for ever.
+        let started = Date()
+        model.updater.notNow = { [weak self] in
+            guard let self else { return false }
+            return self.popover.isShown || (self.model.chrome == .on && Date().timeIntervalSince(started) < 3 * 86400)
+        }
+        model.updater.start()
     }
 
     private func schedule(_ every: Double) {
@@ -293,5 +309,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         schedule(3)
     }
     func popoverDidClose(_ n: Notification) { schedule(10) }
-    func applicationWillTerminate(_ n: Notification) { queue.sync { engine.save() } }
+    func applicationWillTerminate(_ n: Notification) { if status != nil { queue.sync { engine.save() } } }
 }

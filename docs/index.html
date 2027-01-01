@@ -222,9 +222,9 @@ main > section { position: relative; isolation: isolate; overflow-x: clip; paddi
     <div class="wrap">
       <h2 id="self">It keeps <em>to&nbsp;itself</em></h2>
       <div class="three">
-        <div><h3>Nothing leaves your&nbsp;Mac</h3><p>No account, no analytics, no servers. What it learns stays in one file, and the sites in it are stored as hashes, so it’s no browsing history.</p></div>
+        <div><h3>Nothing leaves your&nbsp;Mac</h3><p>No account and no analytics: it goes online only to get its own updates. What it learns stays in one file, and the sites in it are stored as hashes, so it’s no browsing history.</p></div>
         <div><h3>It isn’t the one eating your&nbsp;processor</h3><p>It takes a look every ten seconds, which comes to less than 1% of one core.</p></div>
-        <div><h3>You can read all of&nbsp;it</h3><p>About a thousand lines of Swift under the MIT license, with no dependencies.</p></div>
+        <div><h3>You can read all of&nbsp;it</h3><p>Some thirteen hundred lines of Swift under the MIT license, with no dependencies.</p></div>
       </div>
     </div>
   </section>
@@ -237,6 +237,7 @@ main > section { position: relative; isolation: isolate; overflow-x: clip; paddi
         <details open><summary>Doesn’t Activity Monitor do this?</summary><p>Activity Monitor shows everything, when you remember to open it. Tray Watcher tells you when something is out of the ordinary, adds up an app’s helper processes, and calls browser tabs by their names.</p></details>
         <details><summary>What does Chrome ask me to allow?</summary><p>To name tabs, Tray Watcher uses Chrome’s own remote debugging. You turn it on once, and Chrome asks for your permission each time it starts. While connected, it shows a bar saying that it’s controlled by automated software: that’s Tray Watcher. This access lets a program do anything in Chrome. Tray Watcher uses it to read tab names, addresses and processor time, and to show or close a tab when you click. Without it, Chrome’s tabs appear together as one line.</p></details>
         <details><summary>Why did it turn orange for something ordinary?</summary><p>In the first hour it doesn’t know your habits yet and goes by general limits. Click the line and choose “This Is Normal”.</p></details>
+        <details><summary>Does it update itself?</summary><p>Yes. Every few hours it looks for a new release on GitHub, checks that it’s signed by the same developer, and restarts as the new version. It also opens when you log in. Both can be turned off in its menu.</p></details>
         <details><summary>What does 100% mean?</summary><p>One processor core, as in Activity Monitor. An app that keeps two cores busy shows 200%.</p></details>
       </div>
     </div>
